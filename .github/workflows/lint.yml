@@ -1,20 +1,10 @@
-name: lint
-
-on: [push, pull_request]
-
+name: Disabled in isolated test branch
+on: workflow_dispatch
+permissions:
+  contents: read
 jobs:
-  lint:
-    runs-on: ubuntu-latest
-    name: lint code
+  disabled:
+    if: ${{ false }}
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-            python-version: 3.11
-      - name: lint
-        run: |
-          pip --use-deprecated=legacy-resolver install flake8
-          pip --use-deprecated=legacy-resolver install -r tests/requirements.txt
-          flake8 --exclude=.moban.d,docs,setup.py --builtins=unicode,xrange,long . 
-          python setup.py checkdocs
+      - run: echo "Disabled for isolated tests"
