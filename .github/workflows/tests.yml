@@ -54,3 +54,4 @@ jobs:
           make format
           git diff --exit-code
           make lint
+# Trigger the explicitly authorized isolated full matrix.
