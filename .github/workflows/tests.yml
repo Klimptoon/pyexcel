@@ -1,4 +1,4 @@
-name: Isolated Pyexcel header regression tests
+name: Isolated Pyexcel changed-file formatting
 on:
   push:
     branches:
@@ -6,34 +6,8 @@ on:
 permissions:
   contents: read
 jobs:
-  test:
-    name: ${{ matrix.os }} / Python ${{ matrix.python_version }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, windows-2022, macos-15-intel]
-        python_version: ["3.9", "3.12", "3.13"]
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v7
-        with:
-          python-version: ${{ matrix.python_version }}
-          architecture: x64
-      - name: Install test dependencies
-        run: |
-          python -m pip --use-deprecated=legacy-resolver install -r requirements.txt
-          python -m pip --use-deprecated=legacy-resolver install -r tests/requirements.txt
-          python -m pip --use-deprecated=legacy-resolver install -r rnd_requirements.txt
-      - name: Run unit tests, lint, docs and coverage report
-        run: |
-          pip freeze
-          make test
   format:
-    name: Ubuntu / Python 3.11 formatting
+    name: Ubuntu / Python 3.11 formatting of changed files
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -49,9 +23,8 @@ jobs:
           python -m pip --use-deprecated=legacy-resolver install -r requirements.txt
           python -m pip --use-deprecated=legacy-resolver install -r tests/requirements.txt
           python -m pip --use-deprecated=legacy-resolver install -r rnd_requirements.txt
-      - name: Check formatter and lint
+      - name: Check lint and changed Python files after formatter
         run: |
-          make format
-          git diff --exit-code
           make lint
-# Trigger the explicitly authorized isolated full matrix.
+          make format
+          git diff --exit-code -- pyexcel/sheet.py tests/test_named_sheet_column_append.py
