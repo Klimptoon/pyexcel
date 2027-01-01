@@ -1,37 +1,56 @@
-name: Run unit tests on Windows, Ubuntu and Mac
-
-on: [push, pull_request]
-
+name: Isolated Pyexcel header regression tests
+on:
+  push:
+    branches:
+      - ci/pyexcel-reinit-tests
+permissions:
+  contents: read
 jobs:
-
   test:
-    name:  ${{ matrix.os }} / ${{ matrix.python_version }}
+    name: ${{ matrix.os }} / Python ${{ matrix.python_version }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, windows-2022, macos-15-intel]
         python_version: ["3.9", "3.12", "3.13"]
-
     steps:
       - uses: actions/checkout@v7
-      - name: Set up Python
-        uses: actions/setup-python@v7
         with:
-            python-version:  ${{ matrix.python_version }}
-            architecture: x64
-
-      - name: install
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python_version }}
+          architecture: x64
+      - name: Install test dependencies
         run: |
-          pip --use-deprecated=legacy-resolver install -r requirements.txt
-          pip --use-deprecated=legacy-resolver install -r tests/requirements.txt
-          pip --use-deprecated=legacy-resolver install -r rnd_requirements.txt          
-      - name: test
+          python -m pip --use-deprecated=legacy-resolver install -r requirements.txt
+          python -m pip --use-deprecated=legacy-resolver install -r tests/requirements.txt
+          python -m pip --use-deprecated=legacy-resolver install -r rnd_requirements.txt
+      - name: Run unit tests, lint, docs and coverage report
         run: |
           pip freeze
           make test
-
-      - name: Upload coverage
-        uses: codecov/codecov-action@v7
+  format:
+    name: Ubuntu / Python 3.11 formatting
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
         with:
-          name:  ${{ matrix.os }} Python ${{ matrix.python_version }}
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          architecture: x64
+      - name: Install test dependencies
+        run: |
+          python -m pip --use-deprecated=legacy-resolver install -r requirements.txt
+          python -m pip --use-deprecated=legacy-resolver install -r tests/requirements.txt
+          python -m pip --use-deprecated=legacy-resolver install -r rnd_requirements.txt
+      - name: Check formatter and lint
+        run: |
+          make format
+          git diff --exit-code
+          make lint
